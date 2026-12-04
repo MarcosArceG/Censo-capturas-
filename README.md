@@ -90,27 +90,20 @@ Opciones útiles:
 
 Salida: PNG por ref en `--out` (default `./out`) y `manifest.json`.
 
-### Zoom (estrategia actual)
+### Cómo localiza cada parcela (visor nuevo, dic. 2026)
 
-En la **primera referencia que se encuentre** en el lote se aplica **abrir controles → N× «+» → cerrar** (por defecto **N = 5**). Si las primeras líneas del listado no existen en el censo, el zoom se aplica al localizar la primera válida (evita capturas demasiado alejadas). **No** se vuelve a tocar el zoom en el resto de parcelas. El técnico puede **repasar a mano** las que queden demasiado pequeñas o grandes.
+El censo cambió a una app React sin Webix: ya no se puede leer la tabla en memoria. El script
+(`lib/captureJob.mjs`) hace lo mismo que un usuario:
 
-*(Opcional para desarrollo: `npm run analyze-zoom-png -- ./captura.png` prueba la heurística en `lib/zoomAnalyze.mjs` sobre un PNG suelto; no forma parte del flujo de captura.)*
+1. **Buscar** → escribe la referencia → espera ~0,8 s (el buscador aplica el texto con retardo) → **Aceptar**.
+2. El visor selecciona la fila y centra el mapa en la parcela: ese punto se guarda como `gps` (KML y ubicación en la webapp).
+   Los datos del KML (dirección, uso, titularidad, año, peligrosidad) se leen de la fila seleccionada.
+3. Encuadra la parcela con `fitBounds` sobre su polígono resaltado (zoom máx. 19). Si no hay polígono, zoom fijo `14 + --zoom-clicks` (por defecto 19).
+4. Oculta los controles de Google Maps y captura el rectángulo del mapa (se mide en pantalla; `--clip full` incluye la franja de atribuciones).
 
-### Estrategia por defecto: solo filas visibles + modal (sin scroll automático)
+Si la referencia completa no aparece (2 intentos), prueba con la parcela (14 primeros caracteres). Si tampoco, queda como error en `manifest.json`.
 
-En la columna `.gda_dl_7` solo se consideran celdas **ya visibles** (no hay scroll/rueda en la tabla). Coincidencia por prefijo o texto contenido (ej. `5763621QC3056S` → `5763621QC3056S0001EB`).
-
-Si no aparece: **Buscar → Aceptar → Cerrar** y otra búsqueda solo en lo visible; si hace falta, fila de resultados y hasta **una segunda** vuelta de Buscar.
-
-### Solo modal «Buscar» (`--buscar-modal`)
-
-Omite la tabla al inicio (comportamiento antiguo):
-
-```bash
-npm run capture -- [URL] --refs "REF" --buscar-modal
-```
-
-Si el buscador no expone bien el input, el script puede esperar para intervención manual (45s en modo solo modal).
+`map-clip.mjs` (coordenadas fijas del visor antiguo) ya no se usa.
 
 ## App de escritorio
 

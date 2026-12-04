@@ -1,4 +1,8 @@
 /**
+ * OBSOLETO (visor antiguo con Webix): captureJob.mjs ya mide el mapa en pantalla.
+ * Ya no lo importa nadie; se puede borrar (quitándolo también del COPY del Dockerfile).
+ */
+/**
  * Recortes en viewport 1280×800 (calibrados con click-probe).
  * CLIP_MAP_PREFERRED: zona útil del mapa (sin tanto borde).
  */
